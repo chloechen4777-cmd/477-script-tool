@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Influencer BD Script Review</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">✨</span>
+        <h1>Influencer BD · 脚本审核助手</h1>
+      </div>
+      <button id="open-settings" class="btn btn-ghost" title="API 设置">⚙️ API 设置</button>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: Briefs -->
+      <section class="panel panel-briefs">
+        <div class="panel-head">
+          <h2>项目 Briefs</h2>
+          <button id="add-brief" class="btn btn-sm btn-primary">+ 新建</button>
+        </div>
+        <div id="brief-list" class="brief-list"></div>
+      </section>
+
+      <!-- Center: Script + Review -->
+      <section class="panel panel-main">
+        <div class="panel-head">
+          <h2>博主脚本审核</h2>
+          <select id="brief-select" class="select">
+            <option value="">选择项目 Brief…</option>
+          </select>
+        </div>
+
+        <label class="field-label">博主名称 / 频道</label>
+        <input id="influencer-name" class="input" placeholder="例如：@LunaTravel" />
+
+        <label class="field-label">脚本内容</label>
+        <textarea id="script-input" class="textarea" placeholder="把博主脚本粘贴到这里…"></textarea>
+
+        <div class="actions">
+          <button id="analyze-btn" class="btn btn-primary">🧠 AI 审核脚本</button>
+          <button id="clear-review" class="btn btn-ghost">清空</button>
+        </div>
+
+        <div id="review-output" class="review-output hidden">
+          <div class="review-section review-good">
+            <h3>👍 做得好的地方</h3>
+            <div id="review-good" class="review-body"></div>
+          </div>
+          <div class="review-section review-improve">
+            <h3>🔧 需要优化的地方</h3>
+            <div id="review-improve" class="review-body"></div>
+          </div>
+          <div class="review-section review-suggestions">
+            <h3>✍️ 具体优化建议</h3>
+            <div id="review-suggestions" class="review-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Email Generator -->
+      <section class="panel panel-email">
+        <div class="panel-head">
+          <h2>反馈邮件生成</h2>
+        </div>
+
+        <label class="field-label">你和品牌方的最终审核意见</label>
+        <textarea id="final-feedback" class="textarea" placeholder="把最终需要反馈给博主的修改点写在这里（可分条）…"></textarea>
+
+        <div class="actions">
+          <button id="generate-email" class="btn btn-primary">📧 生成中英文邮件</button>
+        </div>
+
+        <div id="email-output" class="email-output hidden">
+          <div class="email-card">
+            <div class="email-toolbar">
+              <span class="email-tag">英文版</span>
+              <button class="btn btn-sm btn-ghost copy-btn" data-target="email-en">复制</button>
+            </div>
+            <pre id="email-en" class="email-body"></pre>
+          </div>
+          <div class="email-card">
+            <div class="email-toolbar">
+              <span class="email-tag">中文版</span>
+              <button class="btn btn-sm btn-ghost copy-btn" data-target="email-zh">复制</button>
+            </div>
+            <pre id="email-zh" class="email-body"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <h2>API 设置</h2>
+      <p class="hint">设置仅保存在本机浏览器 localStorage，不会上传到任何服务器。</p>
+      <label class="field-label">API Base URL</label>
+      <input id="api-url" class="input" placeholder="https://api.sandboxcrew.ai/v1" />
+      <label class="field-label">API Key</label>
+      <input id="api-key" class="input" type="password" placeholder="sk-..." />
+      <label class="field-label">模型名称</label>
+      <input id="api-model" class="input" placeholder="例如：gpt-4o / kimi-k2-7-code" />
+      <div class="modal-actions">
+        <button id="save-settings" class="btn btn-primary">保存</button>
+        <button id="close-settings" class="btn btn-ghost">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brief Editor Modal -->
+  <div id="brief-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-card-lg">
+      <h2 id="brief-modal-title">新建项目 Brief</h2>
+      <input id="brief-id" type="hidden" />
+      <label class="field-label">项目名称</label>
+      <input id="brief-title" class="input" placeholder="例如：Looki 夏季护肤campaign" />
+      <label class="field-label">Brief 内容</label>
+      <textarea id="brief-content" class="textarea" placeholder="粘贴项目 brief：品牌介绍、产品卖点、目标受众、核心信息、必须提及的卖点、禁忌、CTA 要求、发布平台、时长等…"></textarea>
+      <div class="modal-actions">
+        <button id="save-brief" class="btn btn-primary">保存</button>
+        <button id="close-brief" class="btn btn-ghost">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
