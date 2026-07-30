@@ -38,8 +38,12 @@
         <label class="field-label">博主名称 / 频道</label>
         <input id="influencer-name" class="input" placeholder="例如：@LunaTravel" />
 
+      <div class="field-label-row">
         <label class="field-label">脚本内容</label>
-        <textarea id="script-input" class="textarea" placeholder="把博主脚本粘贴到这里…"></textarea>
+        <button id="upload-script" class="btn btn-sm btn-ghost">📎 上传文件</button>
+      </div>
+      <input type="file" id="script-file" class="hidden" accept=".txt,.md,.docx,.pdf" />
+      <textarea id="script-input" class="textarea" placeholder="把博主脚本粘贴到这里，或点击「上传文件」读取 txt / md / docx / pdf…"></textarea>
 
         <div class="actions">
           <button id="analyze-btn" class="btn btn-primary">🧠 AI 审核脚本</button>
@@ -122,8 +126,12 @@
       <input id="brief-id" type="hidden" />
       <label class="field-label">项目名称</label>
       <input id="brief-title" class="input" placeholder="例如：Looki 夏季护肤campaign" />
-      <label class="field-label">Brief 内容</label>
-      <textarea id="brief-content" class="textarea" placeholder="粘贴项目 brief：品牌介绍、产品卖点、目标受众、核心信息、必须提及的卖点、禁忌、CTA 要求、发布平台、时长等…"></textarea>
+      <div class="field-label-row">
+        <label class="field-label">Brief 内容</label>
+        <button id="upload-brief" class="btn btn-sm btn-ghost">📎 上传文件</button>
+      </div>
+      <input type="file" id="brief-file" class="hidden" accept=".txt,.md,.docx,.pdf" />
+      <textarea id="brief-content" class="textarea" placeholder="粘贴项目 brief，或点击「上传文件」读取 txt / md / docx / pdf：品牌介绍、产品卖点、目标受众、核心信息、必须提及的卖点、禁忌、CTA 要求、发布平台、时长等…"></textarea>
       <div class="modal-actions">
         <button id="save-brief" class="btn btn-primary">保存</button>
         <button id="close-brief" class="btn btn-ghost">取消</button>
@@ -131,6 +139,8 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs" type="module"></script>
   <script src="app.js"></script>
 </body>
 </html>

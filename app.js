@@ -95,6 +95,14 @@ function openBriefModal(id = null) {
     contentInput.value = '';
   }
   modal.classList.remove('hidden');
+
+  // Bind file upload inside modal each time it opens so the target textarea exists.
+  bindFileUpload('#upload-brief', '#brief-file', '#brief-content', (file, text) => {
+    if (!titleInput.value.trim()) {
+      // Use filename without extension as default title
+      titleInput.value = file.name.replace(/\.[^/.]+$/, '');
+    }
+  });
 }
 
 function closeBriefModal() {
@@ -147,6 +155,70 @@ function saveSettingsFromModal() {
 
 function escapeHtml(str) {
   return (str || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+// ---------------- File upload helpers ----------------
+
+function readTextFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve(e.target.result);
+    reader.onerror = (e) => reject(e);
+    reader.readAsText(file);
+  });
+}
+
+async function readDocxFile(file) {
+  const arrayBuffer = await file.arrayBuffer();
+  const result = await mammoth.extractRawText({ arrayBuffer });
+  return result.value;
+}
+
+async function readPdfFile(file) {
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let text = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    text += content.items.map((item) => item.str).join(' ') + '\n\n';
+  }
+  return text.trim();
+}
+
+async function extractFileText(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.txt') || name.endsWith('.md')) {
+    return await readTextFile(file);
+  }
+  if (name.endsWith('.docx')) {
+    return await readDocxFile(file);
+  }
+  if (name.endsWith('.pdf')) {
+    return await readPdfFile(file);
+  }
+  throw new Error('不支持的文件格式，请上传 txt / md / docx / pdf');
+}
+
+function bindFileUpload(buttonId, inputId, targetId, onLoad) {
+  const btn = $(buttonId);
+  const input = $(inputId);
+  if (!btn || !input) return;
+  btn.addEventListener('click', () => input.click());
+  input.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await extractFileText(file);
+      const target = $(targetId);
+      target.value = text;
+      if (onLoad) onLoad(file, text);
+    } catch (err) {
+      alert('读取文件失败：' + err.message);
+    } finally {
+      input.value = '';
+    }
+  });
 }
 
 function setLoading(btn, loading) {
@@ -356,6 +428,9 @@ $$('.copy-btn').forEach((btn) => {
 });
 
 $('#brief-select').addEventListener('change', (e) => selectBrief(e.target.value));
+
+// Bind file upload for script input
+bindFileUpload('#upload-script', '#script-file', '#script-input');
 
 // Init
 renderBriefs();
