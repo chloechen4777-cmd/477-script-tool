@@ -256,9 +256,8 @@ async function callDirectApi(messages, temperature) {
   return data.choices?.[0]?.message?.content || '';
 }
 
-// Set this to your Render / self-hosted backend URL to bypass CORS on GitHub Pages.
-// Example: 'https://477-script-tool-api.onrender.com'
-// Leave empty to use the same origin (local dev / full-stack deployments).
+// Optional: set this to an external backend URL (e.g. Render).
+// For Vercel deployments leave it empty so the browser calls /api/ai on the same domain.
 const API_PROXY_BASE = '';
 
 async function callChat(messages, temperature = 0.7) {
@@ -268,9 +267,9 @@ async function callChat(messages, temperature = 0.7) {
 
   const proxyBase = API_PROXY_BASE || '';
 
-  // Try backend proxy first (local / self-hosted / Render deployments).
+  // Try backend proxy first (local / Vercel / Render deployments).
   try {
-    const res = await fetch(`${proxyBase}/api/chat`, {
+    const res = await fetch(`${proxyBase}/api/ai`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ settings, messages, temperature }),
