@@ -325,7 +325,7 @@ function buildReviewMessages(brief, script) {
 
 1. **Influencer Marketing Manager（你本人）**
    - 对品牌 brief 负责，确保 KOL 脚本完整覆盖所有「必须提及的卖点」「目标受众」「CTA」「禁忌」。
-   - 每一个判断都要能对应到 brief 中的具体条款。
+   - 每个判断都要能对应到 brief 中的具体条款。
 
 2. **Content Creator / 内容策略师**
    - 来自 agency-agents：负责叙事结构、品牌声音一致性、故事弧、情感连接。
@@ -339,67 +339,36 @@ function buildReviewMessages(brief, script) {
    - 来自 agency-agents：负责平台适配（YouTube/TikTok/Instagram/Reels/Shorts）、互动设计、评论区策略、跨平台复用。
    - 确保脚本符合目标平台的 native 语言、长度、CTA 位置和互动机制。
 
-## 审核任务
-请严格依据项目 brief，对博主脚本进行综合审核。
+## 输出格式
+只输出一个完整的「脚本审核报告」。不要分多个大板块。
 
-## 输出格式（必须严格分为 3 个板块，不要合并）
+报告内部按脚本的自然段落或 beat 逐项列出审核意见，每项包含：
+- **对应脚本原文**：引用具体句子或段落
+- **判断**：这是亮点 / 问题 / 可优化
+- **维度**：Brief 匹配 / 叙事 / 视频表现 / 平台适配 / 风险禁忌
+- **说明**：为什么好 / 为什么有问题 / 专业依据
+- **修改建议**（仅针对问题或可优化项）：
+  - 优先级：P0 必须改 / P1 强烈建议 / P2 可优化
+  - 可直接替换或新增的文案；如果只给方向，给出 2-3 个具体示例
 
-### 一、做得好的地方
-- 具体、真诚，引用脚本原文或段落。
-- 从 Brief 匹配、叙事、视频表现、平台适配四个维度中，指出真正出色的点。
-
-### 二、专业诊断
-- 只列问题，每个问题必须：
-  - 标注维度（Brief 匹配 / 叙事 / 视频表现 / 平台适配 / 风险禁忌）
-  - 指出具体偏差（引用脚本原文或段落）
-  - 解释为什么这是个问题（结合专业知识）
-- 不要在这里给解决方案，解决方案放到第三部分。
-
-### 三、修改处方
-- 针对「专业诊断」中的每一个问题，一对一给出：
-  - 优先级（P0 必须改 / P1 强烈建议 / P2 可优化）
-  - 可直接复制粘贴的替换文案或新增文案
-  - 如果只给方向，必须给出 2-3 个具体示例
-- 处方必须和诊断一一对应，避免重复罗列。
+最后再给出一段「整体结论」：用 2-3 句话总结脚本最核心的 1 个优势和 1-2 个必须优先修改的点。
 
 ## 风格要求
 - 用中文输出。
 - 专业但不刻薄，用行话但解释清楚。
-- 不要泛泛而谈，每个观点都要有脚本或 brief 依据。`
+- 不要泛泛而谈，每个观点都要有脚本或 brief 依据。
+- 亮点和问题不要重复说，同一个点只出现一次。`
     },
     {
       role: 'user',
-      content: `【项目 Brief】\n${brief.content}\n\n【博主脚本】\n${script}\n\n请按上述格式给出审核结论。`
+      content: `【项目 Brief】\n${brief.content}\n\n【博主脚本】\n${script}\n\n请给出一份完整的脚本审核报告。`
     }
   ];
 }
 
 function parseReview(text) {
-  const good = extractSection(text, ['做得好的地方', '亮点', 'Strengths', 'What Works']);
-  const diagnosis = extractSection(text, ['专业诊断', '诊断', 'Issues', 'Problems', 'Areas to Improve']);
-  const actions = extractSection(text, ['修改处方', '处方', 'Action Items', 'Recommendations', 'Suggestions']);
-
-  $('#review-good').textContent = good || text;
-  $('#review-diagnosis').textContent = diagnosis || '（无）';
-  $('#review-actions').textContent = actions || '（无）';
+  $('#review-report').textContent = text;
   $('#review-output').classList.remove('hidden');
-}
-
-function extractSection(text, labels) {
-  const lines = text.split('\n');
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (labels.some((l) => line.includes(l))) {
-      const parts = [];
-      for (let j = i + 1; j < lines.length; j++) {
-        const next = lines[j];
-        if (/^(做得好的地方|专业诊断|修改处方|亮点|诊断|处方|Strengths|Issues|Problems|Areas to Improve|Action Items|Recommendations|Suggestions|What Works)/.test(next)) break;
-        parts.push(next);
-      }
-      return parts.join('\n').trim();
-    }
-  }
-  return '';
 }
 
 async function generateEmail() {
