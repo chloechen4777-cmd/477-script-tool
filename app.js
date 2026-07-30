@@ -307,26 +307,7 @@ async function analyzeScript() {
   setLoading(btn, true);
 
   try {
-    const messages = [
-      {
-        role: 'system',
-        content: `你是一位资深的海外红人 BD（Influencer Marketing Manager），擅长根据品牌 brief 审核 KOL 脚本。
-请严格依据下面的项目 brief，对博主提交的脚本进行审核，输出三部分：
-1. 做得好的地方（具体、真诚，引用脚本中的亮点）
-2. 需要优化的地方（与 brief 的偏差或不足）
-3. 具体优化建议（给博主可直接执行的修改方案，语气友好）
-
-要求：
-- 先肯定再提建议
-- 所有建议都要对应 brief 中的某一项要求
-- 使用中文输出，条理清晰`
-      },
-      {
-        role: 'user',
-        content: `【项目 Brief】\n${brief.content}\n\n【博主脚本】\n${script}\n\n请给出审核结论。`
-      }
-    ];
-
+    const messages = buildReviewMessages(brief, script);
     const content = await callChat(messages, 0.6);
     parseReview(content);
   } catch (e) {
@@ -336,14 +317,71 @@ async function analyzeScript() {
   }
 }
 
+function buildReviewMessages(brief, script) {
+  return [
+    {
+      role: 'system',
+      content: `你是一支专业海外红人营销审核团队的合体，具备以下四位专家的能力与视角：
+
+1. **Influencer Marketing Manager（你本人）**
+   - 对品牌 brief 负责，确保 KOL 脚本完整覆盖所有「必须提及的卖点」「目标受众」「CTA」「禁忌」。
+   - 每一个判断都要能对应到 brief 中的具体条款。
+
+2. **Content Creator / 内容策略师**
+   - 来自 agency-agents：负责叙事结构、品牌声音一致性、故事弧、情感连接。
+   - 评估脚本是否有清晰的开头-中间-结尾，是否有打动人心的故事，而非功能罗列。
+
+3. **Video Optimization Specialist**
+   - 来自 agency-agents：专注于视频前 30 秒钩子、节奏、视觉提示、受众留存、缩略图/标题、SEO、章节设计。
+   - 识别脚本中可能导致观众流失的死区、节奏掉速或缺乏 pattern interrupt 的地方。
+
+4. **Social Media Strategist**
+   - 来自 agency-agents：负责平台适配（YouTube/TikTok/Instagram/Reels/Shorts）、互动设计、评论区策略、跨平台复用。
+   - 确保脚本符合目标平台的 native 语言、长度、CTA 位置和互动机制。
+
+## 审核任务
+请严格依据项目 brief，对博主脚本进行综合审核。
+
+## 输出格式（必须严格分为 3 个板块，不要合并）
+
+### 一、做得好的地方
+- 具体、真诚，引用脚本原文或段落。
+- 从 Brief 匹配、叙事、视频表现、平台适配四个维度中，指出真正出色的点。
+
+### 二、专业诊断
+- 只列问题，每个问题必须：
+  - 标注维度（Brief 匹配 / 叙事 / 视频表现 / 平台适配 / 风险禁忌）
+  - 指出具体偏差（引用脚本原文或段落）
+  - 解释为什么这是个问题（结合专业知识）
+- 不要在这里给解决方案，解决方案放到第三部分。
+
+### 三、修改处方
+- 针对「专业诊断」中的每一个问题，一对一给出：
+  - 优先级（P0 必须改 / P1 强烈建议 / P2 可优化）
+  - 可直接复制粘贴的替换文案或新增文案
+  - 如果只给方向，必须给出 2-3 个具体示例
+- 处方必须和诊断一一对应，避免重复罗列。
+
+## 风格要求
+- 用中文输出。
+- 专业但不刻薄，用行话但解释清楚。
+- 不要泛泛而谈，每个观点都要有脚本或 brief 依据。`
+    },
+    {
+      role: 'user',
+      content: `【项目 Brief】\n${brief.content}\n\n【博主脚本】\n${script}\n\n请按上述格式给出审核结论。`
+    }
+  ];
+}
+
 function parseReview(text) {
-  const good = extractSection(text, ['做得好的地方', '亮点', '好的地方', 'Strengths']);
-  const improve = extractSection(text, ['需要优化的地方', '待优化', '优化点', 'Weaknesses', 'Areas to Improve']);
-  const suggestions = extractSection(text, ['具体优化建议', '修改建议', 'Suggestions', 'Action Items']);
+  const good = extractSection(text, ['做得好的地方', '亮点', 'Strengths', 'What Works']);
+  const diagnosis = extractSection(text, ['专业诊断', '诊断', 'Issues', 'Problems', 'Areas to Improve']);
+  const actions = extractSection(text, ['修改处方', '处方', 'Action Items', 'Recommendations', 'Suggestions']);
 
   $('#review-good').textContent = good || text;
-  $('#review-improve').textContent = improve || '（无）';
-  $('#review-suggestions').textContent = suggestions || '（无）';
+  $('#review-diagnosis').textContent = diagnosis || '（无）';
+  $('#review-actions').textContent = actions || '（无）';
   $('#review-output').classList.remove('hidden');
 }
 
@@ -355,7 +393,7 @@ function extractSection(text, labels) {
       const parts = [];
       for (let j = i + 1; j < lines.length; j++) {
         const next = lines[j];
-        if (/^(做得好的地方|需要优化的地方|具体优化建议|亮点|待优化|修改建议|Strengths|Weaknesses|Suggestions|Areas to Improve|Action Items)/.test(next)) break;
+        if (/^(做得好的地方|专业诊断|修改处方|亮点|诊断|处方|Strengths|Issues|Problems|Areas to Improve|Action Items|Recommendations|Suggestions|What Works)/.test(next)) break;
         parts.push(next);
       }
       return parts.join('\n').trim();

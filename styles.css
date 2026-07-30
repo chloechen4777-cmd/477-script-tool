@@ -152,6 +152,8 @@ body {
 .review-good { background: var(--good-bg); border-color: #a7f3d0; }
 .review-improve { background: var(--improve-bg); border-color: #fcd34d; }
 .review-suggestions { background: #f8fafc; border-color: var(--border); }
+.review-diagnosis { background: #faf5ff; border-color: #d8b4fe; }
+.review-actions { background: #ecfeff; border-color: #67e8f9; }
 
 .review-section h3 { margin: 0 0 8px; font-size: 14px; }
 .review-body { font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
