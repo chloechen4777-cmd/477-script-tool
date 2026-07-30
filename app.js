@@ -232,16 +232,16 @@ function setLoading(btn, loading) {
   }
 }
 
-async function callChat(messages, temperature = 0.7) {
-  if (!settings.url || !settings.key) {
-    throw new Error('请先点击右上角「⚙️ API 设置」配置接口');
-  }
-  // Use backend proxy to avoid CORS and keep credentials off the wire from the browser.
-  const res = await fetch('/api/chat', {
+async function callDirectApi(messages, temperature) {
+  const url = settings.url.replace(/\/$/, '') + '/chat/completions';
+  const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${settings.key}`,
+    },
     body: JSON.stringify({
-      settings,
+      model: settings.model || 'gpt-4o',
       messages,
       temperature,
     }),
@@ -254,6 +254,40 @@ async function callChat(messages, temperature = 0.7) {
     throw new Error(`API 请求失败: ${data.error}`);
   }
   return data.choices?.[0]?.message?.content || '';
+}
+
+async function callChat(messages, temperature = 0.7) {
+  if (!settings.url || !settings.key) {
+    throw new Error('请先点击右上角「⚙️ API 设置」配置接口');
+  }
+
+  // Try backend proxy first (local / self-hosted deployments).
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ settings, messages, temperature }),
+    });
+    if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (data.error) throw new Error(`API 请求失败: ${data.error}`);
+      return data.choices?.[0]?.message?.content || '';
+    }
+    // If proxy endpoint does not exist (405/404), fall through to direct API.
+    if (res.status !== 405 && res.status !== 404) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(`API 请求失败 (${res.status}): ${data.error || JSON.stringify(data)}`);
+    }
+  } catch (err) {
+    if (err.name === 'TypeError' || (err.message && err.message.includes('Failed to fetch'))) {
+      // Proxy not reachable, fall through to direct API.
+    } else if (err.message && !err.message.includes('405') && !err.message.includes('404')) {
+      throw err;
+    }
+  }
+
+  // Fallback: call the configured API directly (requires CORS support).
+  return await callDirectApi(messages, temperature);
 }
 
 async function analyzeScript() {
