@@ -28,6 +28,7 @@ export default async function handler(req, res) {
         messages,
         temperature,
         stream: false,
+        max_tokens: 8000,
       }),
     });
 
