@@ -164,24 +164,23 @@ async function callChat(messages, temperature = 0.7) {
   if (!settings.url || !settings.key) {
     throw new Error('请先点击右上角「⚙️ API 设置」配置接口');
   }
-  const url = settings.url.replace(/\/$/, '') + '/chat/completions';
-  const res = await fetch(url, {
+  // Use backend proxy to avoid CORS and keep credentials off the wire from the browser.
+  const res = await fetch('/api/chat', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${settings.key}`,
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: settings.model || 'gpt-4o',
+      settings,
       messages,
       temperature,
     }),
   });
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`API 请求失败 (${res.status}): ${text}`);
+    throw new Error(`API 请求失败 (${res.status}): ${data.error || JSON.stringify(data)}`);
   }
-  const data = await res.json();
+  if (data.error) {
+    throw new Error(`API 请求失败: ${data.error}`);
+  }
   return data.choices?.[0]?.message?.content || '';
 }
 
