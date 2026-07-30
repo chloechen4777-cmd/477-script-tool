@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: 477-script-tool-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      # Optional: preset a default API so users don't need to configure it in the browser.
+      # - key: API_BASE_URL
+      #   value: https://api.sandboxcrew.ai/v1
+      # - key: API_KEY
+      #   value: sk-...
+      # - key: API_MODEL
+      #   value: gpt-4o

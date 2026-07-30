@@ -51,6 +51,36 @@ python start.py
 
 这样团队成员无需在浏览器里填写 API 配置即可使用。
 
+## ☁️ Render 部署（推荐，解决 CORS）
+
+Render 提供免费的 Web Service，可以运行后端代理，彻底解决 GitHub Pages 的 CORS 问题。
+
+1. 访问 [dashboard.render.com](https://dashboard.render.com) 注册/登录。
+2. 点击 **New +** → **Web Service**。
+3. 连接你的 GitHub 仓库 `477-script-tool`。
+4. Render 会自动识别 `render.yaml`，使用 Python 运行后端。
+5. 部署完成后，你会得到一个类似 `https://477-script-tool-api.onrender.com` 的地址。
+
+### 前端指向你的后端
+
+打开 `app.js`，把下面的地址改成你的 Render 服务地址：
+
+```js
+const API_PROXY_BASE = 'https://477-script-tool-api.onrender.com';
+```
+
+或者更简单：直接把前端静态文件也交给 Render 一起 serve（`api/main.py` 已经包含静态文件服务）。部署 Render 后，访问 `https://477-script-tool-api.onrender.com` 即可同时使用前端和后端。
+
+### 预设默认 API（可选）
+
+在 Render 后台 → Environment，添加：
+
+- `API_BASE_URL` = `https://api.sandboxcrew.ai/v1`
+- `API_KEY` = `sk-...`
+- `API_MODEL` = `gpt-4o`
+
+这样团队成员打开网页无需填写 API 配置。
+
 ## 📦 GitHub Pages 部署
 
 > 注意：GitHub Pages 只支持纯静态站点，无法运行后端代理。如果部署到 Pages，需要你的 API 支持 CORS，前端会回退到直接调用 API。
